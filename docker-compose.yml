@@ -1,0 +1,25 @@
+x-shard: &shard
+  image: postgres:17-alpine
+  environment:
+    POSTGRES_USER: taskflow
+    POSTGRES_PASSWORD: taskflow
+    POSTGRES_DB: taskflow
+  healthcheck:
+    test: [ 'CMD-SHELL', 'pg_isready -h 127.0.0.1 -U taskflow' ]
+    interval: 2s
+    timeout: 3s
+    retries: 15
+
+services:
+  shard0:
+    <<: *shard
+    ports:
+      - '127.0.0.1:5440:5432'
+  shard1:
+    <<: *shard
+    ports:
+      - '127.0.0.1:5441:5432'
+  shard2:
+    <<: *shard
+    ports:
+      - '127.0.0.1:5442:5432'
